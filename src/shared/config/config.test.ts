@@ -11,6 +11,7 @@ describe('provider configuration', () => {
     expect(parsed.selectedLlmProvider).toBe('ollama')
     expect(parsed.selectedTranscriptionProvider).toBe('whispercpp')
     expect(parsed.privacy.cloudAudioOptIn).toBe(false)
+    expect(parsed.setup.completed).toBe(false)
     expect(parsed.providers.openrouter).toBeDefined()
   })
 

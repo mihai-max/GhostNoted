@@ -36,6 +36,9 @@ export const createDefaultSettings = (): AppSettings => {
       cloudAudioOptIn: false,
       storeTranscripts: false,
       redactBeforeCloud: true
+    },
+    setup: {
+      completed: false
     }
   }
 }

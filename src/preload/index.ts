@@ -27,6 +27,7 @@ const api: MeetingAssistantApi = {
     ipcRenderer.invoke(IPC_CHANNELS.configDeleteSecret, { providerId }),
   patchPrivacy: (patch: Partial<PrivacySettings>) =>
     ipcRenderer.invoke(IPC_CHANNELS.configPatchPrivacy, patch),
+  completeSetup: () => ipcRenderer.invoke(IPC_CHANNELS.configCompleteSetup),
   validateProvider: (providerId: ProviderId) =>
     ipcRenderer.invoke(IPC_CHANNELS.providerValidate, { providerId }),
   discoverModels: (providerId: ProviderId) =>

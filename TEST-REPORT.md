@@ -8,13 +8,15 @@ Local runtime platform: Windows
 | Check | Result |
 | --- | --- |
 | TypeScript typecheck | Passed |
-| Vitest unit/integration suite | 7 files, 32 tests passed |
+| Vitest unit/integration suite | 7 files, 34 tests passed |
 | Electron production build | Passed |
 | Packaged Electron end-to-end suite | Passed |
 | Production dependency audit | 0 known vulnerabilities |
 
 The packaged end-to-end run verified:
 
+- The five-step first-run configuration flow completes and persists.
+- Local/cloud selection, route saving, privacy controls, and setup review work.
 - Two isolated Electron windows load with no renderer errors.
 - All 12 configured providers are rendered.
 - The context-isolated preload bridge is available.
@@ -31,10 +33,8 @@ The packaged end-to-end run verified:
 
 | Artifact | SHA-256 |
 | --- | --- |
-| Artifact | SHA-256 |
-| --- | --- |
-| `GhostNoted Setup 0.1.0.exe` | `EF0F6F007293A3C12E8D23641498EDE73E840E65E54296E2492863B231871B08` |
-| `GhostNoted 0.1.0.exe` | `A8709F8EC73E72BAE403ACA9E7402FE8A740D9B5403A25E7E31F2A423E81A9B9` |
+| `GhostNoted Setup 0.1.1.exe` | `E19801E0A6390CFF49828A0FF251590761ABD972DB6C7A67281DDD320F758466` |
+| `GhostNoted 0.1.1.exe` | `1905D12B5BDB4C8BEF0F8773FD3291DF439FC8BF234BA4773BDC0E111247E12E` |
 
 ## Platform boundary
 

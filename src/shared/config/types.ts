@@ -57,6 +57,11 @@ export interface PrivacySettings {
   redactBeforeCloud: boolean
 }
 
+export interface SetupSettings {
+  completed: boolean
+  completedAt?: string
+}
+
 export interface AppSettings {
   schemaVersion: 1
   selectedLlmProvider: ProviderId
@@ -64,6 +69,7 @@ export interface AppSettings {
   providers: Record<ProviderId, ProviderSettings>
   overlay: OverlaySettings
   privacy: PrivacySettings
+  setup: SetupSettings
 }
 
 export interface ConfigSnapshot extends Omit<AppSettings, 'providers'> {

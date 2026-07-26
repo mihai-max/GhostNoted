@@ -93,6 +93,10 @@ export const registerIpcHandlers = (dependencies: HandlerDependencies): void => 
     snapshot(await dependencies.settings.updatePrivacy(value), dependencies)
   )
 
+  ipcMain.handle(IPC_CHANNELS.configCompleteSetup, async () =>
+    snapshot(await dependencies.settings.completeSetup(), dependencies)
+  )
+
   ipcMain.handle(IPC_CHANNELS.providerValidate, async (_event, value: unknown) => {
     const { providerId } = ProviderRequestSchema.parse(value)
     const settings = await dependencies.settings.get()

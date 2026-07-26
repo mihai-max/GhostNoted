@@ -10,6 +10,28 @@ if (customUserDataDirectory) {
   app.setPath('userData', customUserDataDirectory)
 }
 
+const shortcuts =
+  process.env.GHOSTNOTED_E2E_SHORTCUTS === '1'
+    ? {
+        clickThrough: 'Alt+Shift+F10',
+        overlay: 'Alt+Shift+F11',
+        dashboard: 'Alt+Shift+F12'
+      }
+    : {
+        clickThrough: 'CommandOrControl+Shift+Space',
+        overlay: 'CommandOrControl+Shift+O',
+        dashboard: 'CommandOrControl+,'
+      }
+
+const registerShortcut = (
+  accelerator: string,
+  handler: () => void
+): void => {
+  if (!globalShortcut.register(accelerator, handler)) {
+    console.error(`Global shortcut is unavailable: ${accelerator}`)
+  }
+}
+
 const singleInstance = app.requestSingleInstanceLock()
 
 if (!singleInstance) {
@@ -31,7 +53,7 @@ if (!singleInstance) {
     registerIpcHandlers({ settings, vault, environment, windows })
     await windows.create(initialSettings.overlay)
 
-    globalShortcut.register('CommandOrControl+Shift+Space', () => {
+    registerShortcut(shortcuts.clickThrough, () => {
       void (async () => {
         const current = await settings.get()
         const updated = await settings.updateOverlay({
@@ -41,7 +63,7 @@ if (!singleInstance) {
       })()
     })
 
-    globalShortcut.register('CommandOrControl+Shift+O', () => {
+    registerShortcut(shortcuts.overlay, () => {
       void (async () => {
         const current = await settings.get()
         const updated = await settings.updateOverlay({
@@ -51,7 +73,7 @@ if (!singleInstance) {
       })()
     })
 
-    globalShortcut.register('CommandOrControl+,', () => windows.showDashboard())
+    registerShortcut(shortcuts.dashboard, () => windows.showDashboard())
 
     app.on('activate', () => windows.showDashboard())
   })

@@ -17,6 +17,7 @@ export const IPC_CHANNELS = {
   configSetSecret: 'config:set-secret',
   configDeleteSecret: 'config:delete-secret',
   configPatchPrivacy: 'config:patch-privacy',
+  configCompleteSetup: 'config:complete-setup',
   providerValidate: 'provider:validate',
   providerDiscoverModels: 'provider:discover-models',
   overlayGetState: 'overlay:get-state',
@@ -34,6 +35,7 @@ export interface MeetingAssistantApi {
   setSecret(providerId: ProviderId, apiKey: string): Promise<ConfigSnapshot>
   deleteSecret(providerId: ProviderId): Promise<ConfigSnapshot>
   patchPrivacy(patch: Partial<PrivacySettings>): Promise<ConfigSnapshot>
+  completeSetup(): Promise<ConfigSnapshot>
   validateProvider(providerId: ProviderId): Promise<ProviderValidationResult>
   discoverModels(providerId: ProviderId): Promise<ModelDiscoveryResult>
   getOverlayState(): Promise<OverlayRuntimeState>

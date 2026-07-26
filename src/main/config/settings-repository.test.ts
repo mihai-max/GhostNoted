@@ -30,6 +30,7 @@ describe('settings repository', () => {
     expect(settings.selectedTranscriptionProvider).toBe('whispercpp')
     expect(settings.providers.openrouter).toBeDefined()
     expect(settings.privacy.cloudAudioOptIn).toBe(false)
+    expect(settings.setup.completed).toBe(false)
   })
 
   it('atomically persists provider, route, and overlay updates', async () => {
@@ -60,6 +61,24 @@ describe('settings repository', () => {
 
     expect(settings.schemaVersion).toBe(1)
     expect(settings.providers.ollama.enabled).toBe(true)
+  })
+
+  it('migrates older settings and persists setup completion', async () => {
+    const defaults = await new SettingsRepository(settingsPath).get()
+    const { setup: _setup, ...legacySettings } = defaults
+    await writeFile(settingsPath, JSON.stringify(legacySettings), 'utf8')
+
+    const repository = new SettingsRepository(settingsPath)
+    expect((await repository.get()).setup.completed).toBe(false)
+
+    const completed = await repository.completeSetup()
+    expect(completed.setup.completed).toBe(true)
+    expect(completed.setup.completedAt).toMatch(
+      /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/
+    )
+    expect(
+      JSON.parse(await readFile(settingsPath, 'utf8')).setup.completed
+    ).toBe(true)
   })
 
   it('rejects invalid overlay values', async () => {

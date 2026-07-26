@@ -1,6 +1,6 @@
 {
   "name": "ghostnoted",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Privacy-first, cross-platform intelligent meeting assistant",
   "author": "GhostNoted contributors",
   "main": "./out/main/index.js",
@@ -44,6 +44,9 @@
     "productName": "GhostNoted",
     "files": [
       "out/**/*",
+      "LICENSE",
+      "THIRD_PARTY_NOTICES.md",
+      "docs/third-party/free-cluely-APACHE-2.0.txt",
       "package.json"
     ],
     "directories": {

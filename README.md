@@ -6,6 +6,20 @@ window and a separate liquid-glass overlay window. Phase 2 adds secure,
 multi-provider configuration, endpoint validation, and model discovery. Phase 3
 adds the OS capture-protection boundary and reports its actual support level.
 
+The app opens with a five-step first-run configuration flow:
+
+1. Choose private local inference or cloud providers.
+2. Configure the assistant model, endpoint, model, and encrypted API key.
+3. Configure local or explicitly consented cloud transcription.
+4. Review overlay and privacy boundaries.
+5. Confirm active routes and enter the dashboard.
+
+Each provider can be saved and tested in place. The interaction is informed by
+the Apache-2.0-licensed
+[`Prat011/free-cluely`](https://github.com/Prat011/free-cluely) model selector,
+then reimplemented on GhostNoted's encrypted multi-provider configuration
+architecture. See [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
+
 ## Run locally
 
 ```bash
@@ -31,9 +45,9 @@ The overlay starts in click-through mode. Use:
 - `Ctrl/Cmd+,` to focus the dashboard.
 
 `npm run test:e2e` launches both real Electron windows with a disposable
-temporary profile. It verifies the preload bridge, provider settings, privacy
-guards, encrypted credential round-trips, overlay events, and persistence
-without touching the user's normal app data.
+temporary profile. It completes the first-run setup, then verifies the preload
+bridge, provider settings, privacy guards, encrypted credential round-trips,
+overlay events, and persistence without touching the user's normal app data.
 
 After `npm run dist`, `npm run test:e2e:packaged` repeats the same checks against
 the unpacked production executable and also verifies native overlay visibility,

@@ -33,6 +33,13 @@ const installApi = (overrides: Partial<MeetingAssistantApi> = {}) => {
       ...snapshot,
       privacy: { ...snapshot.privacy, cloudAudioOptIn: true }
     }),
+    completeSetup: vi.fn().mockResolvedValue({
+      ...snapshot,
+      setup: {
+        completed: true,
+        completedAt: '2026-07-26T12:00:00.000Z'
+      }
+    }),
     validateProvider: vi.fn().mockResolvedValue({
       ok: true,
       providerId: 'ollama',
@@ -111,6 +118,16 @@ describe('configuration renderer store', () => {
 
     expect(api.patchPrivacy).toHaveBeenCalledWith({ cloudAudioOptIn: true })
     expect(useConfigStore.getState().snapshot?.privacy.cloudAudioOptIn).toBe(true)
+  })
+
+  it('finishes first-run setup through the main-process bridge', async () => {
+    const api = installApi()
+    await useConfigStore.getState().initialize()
+
+    await expect(useConfigStore.getState().completeSetup()).resolves.toBe(true)
+
+    expect(api.completeSetup).toHaveBeenCalledOnce()
+    expect(useConfigStore.getState().snapshot?.setup.completed).toBe(true)
   })
 
   it('shows a recoverable error instead of crashing when the bridge is absent', async () => {

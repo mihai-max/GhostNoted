@@ -4,6 +4,7 @@ import { PROVIDER_REGISTRY } from '@shared/config/provider-registry'
 import type { OverlayRuntimeState } from '@shared/config/types'
 import { useConfigStore } from '../store/config-store'
 import { ProviderCard } from './ProviderCard'
+import { SetupFlow } from './SetupFlow'
 
 const Icon = ({
   children,
@@ -25,6 +26,7 @@ export const Dashboard = () => {
   const patchOverlay = useConfigStore((state) => state.patchOverlay)
   const patchPrivacy = useConfigStore((state) => state.patchPrivacy)
   const [overlayState, setOverlayState] = useState<OverlayRuntimeState>()
+  const [setupOpen, setSetupOpen] = useState(false)
 
   useEffect(() => {
     void initialize()
@@ -39,7 +41,7 @@ export const Dashboard = () => {
   if (loading) {
     return (
       <main className="loading-screen">
-        <div className="brand-orb">Q</div>
+        <div className="brand-orb">G</div>
         <p>Opening GhostNoted…</p>
       </main>
     )
@@ -48,7 +50,7 @@ export const Dashboard = () => {
   if (!snapshot) {
     return (
       <main className="fatal-screen">
-        <div className="brand-orb">Q</div>
+        <div className="brand-orb">G</div>
         <h1>GhostNoted could not start</h1>
         <p>
           {error ??
@@ -66,10 +68,20 @@ export const Dashboard = () => {
     PROVIDER_REGISTRY[snapshot.selectedTranscriptionProvider]
   const protection = overlayState?.captureProtection
 
+  if (!snapshot.setup.completed || setupOpen) {
+    return (
+      <SetupFlow
+        canClose={snapshot.setup.completed}
+        onClose={() => setSetupOpen(false)}
+        snapshot={snapshot}
+      />
+    )
+  }
+
   return (
     <div className="app-shell">
       <aside className="rail" aria-label="GhostNoted navigation">
-        <span className="brand-orb">Q</span>
+        <span className="brand-orb">G</span>
         <nav>
           <Icon label="Overview">
             <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -110,10 +122,19 @@ export const Dashboard = () => {
                 Private meeting intelligence with explicit routing.
               </p>
             </div>
-            <span className="privacy-badge">
-              <i />
-              Local-first
-            </span>
+            <div className="page-header-actions">
+              <button
+                className="secondary-button"
+                onClick={() => setSetupOpen(true)}
+                type="button"
+              >
+                Run setup
+              </button>
+              <span className="privacy-badge">
+                <i />
+                Local-first
+              </span>
+            </div>
           </header>
 
           {error && <div className="global-error">{error}</div>}
@@ -312,7 +333,7 @@ export const Dashboard = () => {
           </section>
 
           <footer className="app-footer">
-            <span>GhostNoted 0.1.0</span>
+            <span>GhostNoted 0.1.1</span>
             <span>Settings and secrets stay on this device.</span>
           </footer>
         </section>

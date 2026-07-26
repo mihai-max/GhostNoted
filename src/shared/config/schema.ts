@@ -29,6 +29,11 @@ export const PrivacySettingsSchema = z.object({
 
 export const PrivacyPatchSchema = PrivacySettingsSchema.partial()
 
+export const SetupSettingsSchema = z.object({
+  completed: z.boolean(),
+  completedAt: z.string().datetime().optional()
+})
+
 export const AppSettingsSchema = z
   .object({
     schemaVersion: z.literal(1),
@@ -36,7 +41,8 @@ export const AppSettingsSchema = z
     selectedTranscriptionProvider: ProviderIdSchema,
     providers: z.record(ProviderIdSchema, ProviderSettingsSchema),
     overlay: OverlaySettingsSchema,
-    privacy: PrivacySettingsSchema
+    privacy: PrivacySettingsSchema,
+    setup: SetupSettingsSchema
   })
   .superRefine((settings, context) => {
     for (const providerId of PROVIDER_IDS) {

@@ -49,7 +49,8 @@ export class SettingsRepository {
         ...raw,
         providers: mergedProviders,
         overlay: { ...defaults.overlay, ...(raw.overlay ?? {}) },
-        privacy: { ...defaults.privacy, ...(raw.privacy ?? {}) }
+        privacy: { ...defaults.privacy, ...(raw.privacy ?? {}) },
+        setup: { ...defaults.setup, ...(raw.setup ?? {}) }
       }) as AppSettings
     } catch {
       this.cache = defaults
@@ -126,6 +127,15 @@ export class SettingsRepository {
       ) {
         settings.selectedTranscriptionProvider = 'whispercpp'
         settings.providers.whispercpp.enabled = true
+      }
+    })
+  }
+
+  async completeSetup(): Promise<AppSettings> {
+    return this.update((settings) => {
+      settings.setup = {
+        completed: true,
+        completedAt: new Date().toISOString()
       }
     })
   }

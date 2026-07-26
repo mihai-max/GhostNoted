@@ -18,6 +18,7 @@ if (packaged && !packagedExecutable) {
 }
 const userDataDirectory = await mkdtemp(join(tmpdir(), 'ghostnoted-e2e-'))
 const resultsDirectory = join(projectRoot, 'test-results')
+const setupScreenshot = join(resultsDirectory, 'setup.png')
 const dashboardScreenshot = join(resultsDirectory, 'dashboard.png')
 const overlayScreenshot = join(resultsDirectory, 'overlay.png')
 
@@ -40,7 +41,8 @@ const launch = async () =>
     cwd: projectRoot,
     env: {
       ...process.env,
-      GHOSTNOTED_USER_DATA_DIR: userDataDirectory
+      GHOSTNOTED_USER_DATA_DIR: userDataDirectory,
+      GHOSTNOTED_E2E_SHORTCUTS: '1'
     }
   })
 
@@ -50,6 +52,14 @@ const observePage = (page) => {
   page.on('console', (message) => {
     if (message.type() === 'error') rendererErrors.push(message.text())
   })
+}
+
+const closeElectronApp = async (electronApp) => {
+  if (!electronApp) return
+  await electronApp
+    .evaluate(({ app: electronMainApp }) => electronMainApp.quit())
+    .catch(() => undefined)
+  await electronApp.close().catch(() => undefined)
 }
 
 let app
@@ -86,8 +96,34 @@ try {
     'Overlay window did not load.'
   )
 
-  await dashboard.locator('h1', { hasText: 'Settings' }).waitFor()
+  await dashboard.locator('h1', { hasText: 'Set up GhostNoted' }).waitFor()
   await overlay.locator('.liquid-overlay').waitFor()
+  await dashboard.screenshot({ path: setupScreenshot, fullPage: true })
+
+  assert.equal(await dashboard.locator('.setup-progress span').count(), 5)
+  await dashboard.getByRole('button', { name: 'Continue' }).click()
+  await dashboard
+    .locator('h1', { hasText: 'Choose the assistant model' })
+    .waitFor()
+  assert.equal(
+    await dashboard
+      .getByRole('button', { name: /Ollama/ })
+      .getAttribute('class'),
+    'setup-provider-choice is-selected'
+  )
+  await dashboard.getByRole('button', { name: 'Save and continue' }).click()
+  await dashboard.locator('h1', { hasText: 'Choose transcription' }).waitFor()
+  await dashboard.getByRole('button', { name: 'Save and continue' }).click()
+  await dashboard
+    .locator('h1', { hasText: 'Set your privacy boundary' })
+    .waitFor()
+  await dashboard.getByRole('button', { name: 'Review setup' }).click()
+  await dashboard
+    .locator('h1', { hasText: 'Your routes are configured' })
+    .waitFor()
+  await dashboard.getByRole('button', { name: 'Finish setup' }).click()
+  await dashboard.locator('h1', { hasText: 'Settings' }).waitFor()
+
   await dashboard.screenshot({ path: dashboardScreenshot, fullPage: true })
   await overlay.screenshot({ path: overlayScreenshot })
 
@@ -106,6 +142,8 @@ try {
   assert.equal(initial.selectedLlmProvider, 'ollama')
   assert.equal(initial.selectedTranscriptionProvider, 'whispercpp')
   assert.equal(initial.privacy.cloudAudioOptIn, false)
+  assert.equal(initial.setup.completed, true)
+  assert.match(initial.setup.completedAt, /^\d{4}-\d{2}-\d{2}T/)
   assert.ok(!JSON.stringify(initial).includes('apiKey'))
 
   const initialOverlay = await dashboard.evaluate(() =>
@@ -119,10 +157,10 @@ try {
 
   const shortcutRegistration = await app.evaluate(({ globalShortcut }) => ({
     toggleClickThrough: globalShortcut.isRegistered(
-      'CommandOrControl+Shift+Space'
+      'Alt+Shift+F10'
     ),
-    toggleOverlay: globalShortcut.isRegistered('CommandOrControl+Shift+O'),
-    showDashboard: globalShortcut.isRegistered('CommandOrControl+,')
+    toggleOverlay: globalShortcut.isRegistered('Alt+Shift+F11'),
+    showDashboard: globalShortcut.isRegistered('Alt+Shift+F12')
   }))
   assert.deepEqual(shortcutRegistration, {
     toggleClickThrough: true,
@@ -279,7 +317,7 @@ try {
   })
   assert.equal(updatedProvider.providers.ollama.baseUrl, 'http://127.0.0.1:22555')
 
-  await app.close()
+  await closeElectronApp(app)
   app = undefined
 
   restartedApp = await launch()
@@ -303,6 +341,7 @@ try {
   assert.equal(persisted.providers.ollama.baseUrl, 'http://127.0.0.1:22555')
   assert.equal(persisted.privacy.cloudAudioOptIn, false)
   assert.equal(persisted.selectedTranscriptionProvider, 'whispercpp')
+  assert.equal(persisted.setup.completed, true)
 
   assert.deepEqual(rendererErrors, [])
 
@@ -323,16 +362,17 @@ try {
         persistedSettings: true,
         privacyRouting: true,
         encryptedCredentialRoundTrip: true,
+        configurationFlow: true,
         globalShortcutsRegistered: true,
         nativeOverlayBehavior: true,
-        screenshots: [dashboardScreenshot, overlayScreenshot]
+        screenshots: [setupScreenshot, dashboardScreenshot, overlayScreenshot]
       },
       null,
       2
     )
   )
 } finally {
-  await app?.close().catch(() => undefined)
-  await restartedApp?.close().catch(() => undefined)
+  await closeElectronApp(app)
+  await closeElectronApp(restartedApp)
   await rm(userDataDirectory, { recursive: true, force: true })
 }

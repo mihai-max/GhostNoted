@@ -22,6 +22,7 @@ interface ConfigStore {
   loading: boolean
   error?: string
   initialize(): Promise<void>
+  clearError(): void
   updateDraft(providerId: ProviderId, patch: Partial<ProviderSettings>): void
   saveProvider(providerId: ProviderId): Promise<void>
   selectProvider(
@@ -31,6 +32,7 @@ interface ConfigStore {
   setApiKey(providerId: ProviderId, value: string): Promise<void>
   deleteApiKey(providerId: ProviderId): Promise<void>
   patchPrivacy(patch: Partial<PrivacySettings>): Promise<void>
+  completeSetup(): Promise<boolean>
   validateProvider(providerId: ProviderId): Promise<void>
   discoverModels(providerId: ProviderId): Promise<void>
   patchOverlay(patch: Partial<OverlaySettings>): Promise<void>
@@ -73,6 +75,8 @@ export const useConfigStore = create<ConfigStore>((set, get) => ({
   validation: {},
   busy: {},
   loading: true,
+
+  clearError: () => set({ error: undefined }),
 
   initialize: async () => {
     set({ loading: true, error: undefined })
@@ -177,7 +181,8 @@ export const useConfigStore = create<ConfigStore>((set, get) => ({
     try {
       const result = await window.meetingAssistant.validateProvider(providerId)
       set((state) => ({
-        validation: { ...state.validation, [providerId]: result }
+        validation: { ...state.validation, [providerId]: result },
+        error: undefined
       }))
     } catch (error) {
       set({ error: errorMessage(error) })
@@ -195,7 +200,8 @@ export const useConfigStore = create<ConfigStore>((set, get) => ({
         discoveredModels: {
           ...state.discoveredModels,
           [providerId]: result.models
-        }
+        },
+        error: undefined
       }))
     } catch (error) {
       set({ error: errorMessage(error) })
@@ -218,6 +224,21 @@ export const useConfigStore = create<ConfigStore>((set, get) => ({
       }
     } catch (error) {
       set({ error: errorMessage(error) })
+    }
+  },
+
+  completeSetup: async () => {
+    try {
+      const snapshot = await window.meetingAssistant.completeSetup()
+      set({
+        snapshot,
+        drafts: draftsFromSnapshot(snapshot),
+        error: undefined
+      })
+      return true
+    } catch (error) {
+      set({ error: errorMessage(error) })
+      return false
     }
   }
 }))
