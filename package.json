@@ -34,7 +34,7 @@
     "electron": "latest",
     "electron-builder": "latest",
     "electron-vite": "^5.0.0",
-    "playwright": "^1.62.0",
+    "playwright": "^1.62.1",
     "typescript": "latest",
     "vite": "^7.3.6",
     "vitest": "latest"
